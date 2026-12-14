@@ -1,15 +1,17 @@
 # 🎱 APA Pool Performance & Statistics
 
-This repository houses the statistical models, data analysis, and mathematical distributions for APA (American Poolplayers Association) league play. By applying data science to match history, this project quantifies player performance and variance to optimize handicap tracking.
+This repository contains the statistical models and data analysis used by Lineup Genie to evaluate APA pool matchups and optimize team lineups.
 
-## 📐 Mathematical Configurations & Methodology
+## 📊 Statistical Models
 
-The tables in this repository rely on large-scale datasets to ensure high statistical confidence and minimize sample bias:
+- **PPM Tables (`ppm_tables`)**: Expected points per match, calculated using data from 150,000 games.
+- **Sigma Tables (`sigma_tables`)**: Standard deviation models built using 30,000 games to estimate scoring variation.
 
-*   **PPM Tables (`ppm_tables`)**: Points Per Match metrics calculated using a massive dataset of **150,000 games**. This deep sample size provides a highly accurate mean ($\mu$) for expected scoring output across various skill levels.
-*   **Sigma Tables (`sigma_tables`)**: Standard deviation ($\sigma$) models built on a baseline of **30,000 games**. This dataset is used to map variance, establish confidence intervals, and model probability distributions for handicap adjustments.
+These tables help evaluate player matchups and compare possible lineups.
 
-## 🛠️ Setup & Local Usage
+## 🛠️ Setup
 
-1. Download or clone this repository to your local machine.
-2. This program requires an APA token, create a `.env` file in the root directory.
+1. Clone or download the repository.
+2. Create a `.env` file in the root directory and add your APA token.
+
+**Note:** Keep your APA token private and never commit your `.env` file.
