@@ -115,3 +115,44 @@ class PlayerJSON(TypedDict):
     """The player's skill level."""
     date: str
     """The ISO 8601 string timestamp of capture to check for expiration of data."""
+
+# APA Client typed Dicts
+class ApaAlias(TypedDict):
+    id: int
+    nickname: str | None
+    memberNumber: int
+
+class ApaStateProvince(TypedDict):
+    id: int
+    name: str
+
+class ApaPlayer(TypedDict("_", {"__typename": Literal["Member"]}), TypedDict):
+    id: int
+    firstName: str
+    lastName: str
+    city: str
+    aliases: list[ApaAlias]
+    stateProvince: ApaStateProvince
+
+class ApaSession(TypedDict):
+    id: int
+    name: str
+
+class ApaDivision(TypedDict):
+    id: int
+    name: str
+    type: str
+    format: str
+
+class ApaLeague(TypedDict):
+    id: int
+    name: str
+    slug: str
+
+class ApaTeam(TypedDict("_", {"__typename": Literal["Team"]}), TypedDict):
+    id: int
+    name: str
+    number: str
+    session: ApaSession
+    division: ApaDivision
+    league: ApaLeague

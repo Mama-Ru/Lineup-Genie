@@ -45,7 +45,7 @@ class GenieEntry(ctk.CTkEntry):
         super().__init__(master, textvariable=self.text, **kwargs)
 
 class GenieApp(ctk.CTk):
-    def __init__(self, rows, columns):
+    def __init__(self, rows: int, columns: int):
         super().__init__()
 
         self.genie_img = ctk.CTkImage(
@@ -59,6 +59,7 @@ class GenieApp(ctk.CTk):
 
         for c in range(self.MAX_COLS):
             self.columnconfigure(c, weight=1)
+        
         for r in range(self.MAX_ROWS):
             self.rowconfigure(r, weight=1)
 
@@ -83,13 +84,13 @@ class GenieApp(ctk.CTk):
         self.keep = set()
         self.status_created = False
 
-    def grid(self, widget: ctk.CTkBaseClass, **kwargs: Any) -> None:
+    def safe_grid(self, widget: ctk.CTkBaseClass, **kwargs: Any) -> None:
         """Intercepts grid parameters from kwargs to keep them within boundaries."""
         
-        row = kwargs.pop('row', 0)
-        column = kwargs.pop('column', 0)
-        rowspan = kwargs.pop('rowspan', 1)
-        columnspan = kwargs.pop('columnspan', 1)
+        row: int = kwargs.pop('row', 0)
+        column: int = kwargs.pop('column', 0)
+        rowspan: int = kwargs.pop('rowspan', 1)
+        columnspan: int = kwargs.pop('columnspan', 1)
 
         padx = kwargs.pop('padx', self.DEFAULT_PADX)
         pady = kwargs.pop('pady', self.DEFAULT_PADY)
@@ -97,8 +98,8 @@ class GenieApp(ctk.CTk):
 
         parent = widget.master
 
-        max_rows = getattr(parent, "rows", self.MAX_ROWS)
-        max_columns = getattr(parent, "columns", self.MAX_COLS)
+        max_rows: int = getattr(parent, "rows", self.MAX_ROWS)
+        max_columns: int = getattr(parent, "columns", self.MAX_COLS)
 
         if (row + rowspan) > max_rows:
             raise ValueError(f"Rows + Span exceeds max_rows ({max_rows})")
@@ -142,16 +143,16 @@ class GenieApp(ctk.CTk):
             _recursive_clean(top_widget)
 
     def modify_label(self, widget: ctk.CTkLabel, text: str, color: str):
-        widget.configure(text=text, color=color)
+        widget.configure(text=text, text_color=color)
 
     # ABOUT
-    def about(self):
+    def about(self) -> None:
         image_label = ctk.CTkLabel(
             self.content_frame,
             image=self.genie_img,
             text=""
         )
-        self.grid(
+        self.safe_grid(
             image_label,
             row=0,
             column=0,
@@ -167,7 +168,7 @@ class GenieApp(ctk.CTk):
             anchor="nw",
             wraplength=230
         )
-        self.grid(
+        self.safe_grid(
             header,
             row=0,
             column=5,
@@ -183,7 +184,7 @@ class GenieApp(ctk.CTk):
             anchor="nw",
             wraplength=230
         )
-        self.grid(
+        self.safe_grid(
             about,
             row=1,
             column=5,
@@ -205,13 +206,15 @@ class GenieApp(ctk.CTk):
                 self.search_player_button.configure(state="normal")
 
                 return
+            
+            players = cacher.get(name)
 
         player = players[0]
         
         status_widget.config_text(f"{player['name']}, {player['sl']}", "green")
         self.search_player_button.configure(state="normal")
         
-    def search(self):
+    def search(self) -> None:
         if not self.status_created:
             self.status_container = GenieFrame(self.content_frame, rows=1, columns=2, fg_color="transparent")
             self.status_val = GenieLabel(self.status_container, text="___", text_color="yellow", anchor="w", font=("Trebuchet MS", 15, "bold"))
@@ -233,23 +236,23 @@ class GenieApp(ctk.CTk):
             command=lambda: self.sp_button(self.search_player.get(), self.status_val)
         )
 
-        self.grid(self.status_container, row=0, column=0, columnspan=10, sticky="")
-        self.grid(status, row=0, column=0)
-        self.grid(self.status_val, row=0, column=1)
+        self.safe_grid(self.status_container, row=0, column=0, columnspan=10, sticky="")
+        self.safe_grid(status, row=0, column=0)
+        self.safe_grid(self.status_val, row=0, column=1)
 
-        self.grid(self.search_player, row=1, column=0, columnspan=5)
-        self.grid(self.search_player_button, row=1, column=5, columnspan=5)
+        self.safe_grid(self.search_player, row=1, column=0, columnspan=5)
+        self.safe_grid(self.search_player_button, row=1, column=5, columnspan=5)
 
         filler = GenieFrame(self.content_frame, 1, 1, fg_color="transparent")
-        self.grid(filler, row=3, column=0, rowspan=7, columnspan=10)
+        self.safe_grid(filler, row=3, column=0, rowspan=7, columnspan=10)
 
-    def lineups(self):
+    def lineups(self) -> None:
         pass
 
-    def play(self):
+    def play(self) -> None:
         pass
 
-    def tree(self):
+    def tree(self) -> None:
         pass
 
     def switch_tab(self, tab: str) -> None:
@@ -274,30 +277,30 @@ class GenieApp(ctk.CTk):
     def create_widgets(self) -> None:
         """All buttons, labels, and text boxes go here."""
         self.master_frame = GenieFrame(self, rows=10, columns=10, fg_color="#363636")
-        self.grid(self.master_frame, row=0, column=0, rowspan=10, columnspan=10)
+        self.safe_grid(self.master_frame, row=0, column=0, rowspan=10, columnspan=10)
 
         self.tabs_frame = GenieFrame(self.master_frame, rows=1, columns=5, fg_color="transparent")
-        self.grid(self.tabs_frame, row=0, column=0, columnspan=10)
+        self.safe_grid(self.tabs_frame, row=0, column=0, columnspan=10)
 
         self.content_frame = GenieFrame(self.master_frame, rows=10, columns=10, fg_color="transparent")
-        self.grid(self.content_frame, row=1, column=0, rowspan=9, columnspan=10)
+        self.safe_grid(self.content_frame, row=1, column=0, rowspan=9, columnspan=10)
 
         # TABS
         button_font = ("Arial", 15, "bold")
         self.a_button = ctk.CTkButton(self.tabs_frame, text="About", font=button_font, command=lambda: self.switch_tab("about"))
-        self.grid(self.a_button, row=0, column=0)
+        self.safe_grid(self.a_button, row=0, column=0)
 
         self.s_button = ctk.CTkButton(self.tabs_frame, text="Search", font=button_font, command=lambda: self.switch_tab("search"))
-        self.grid(self.s_button, row=0, column=1)
+        self.safe_grid(self.s_button, row=0, column=1)
 
         self.lp_button = ctk.CTkButton(self.tabs_frame, text="Players", font=button_font, command=lambda: self.switch_tab("lineups"))
-        self.grid(self.lp_button, row=0, column=2)
+        self.safe_grid(self.lp_button, row=0, column=2)
 
         self.p_button = ctk.CTkButton(self.tabs_frame, text="Play", font=button_font, command=lambda: self.switch_tab("play"))
-        self.grid(self.p_button, row=0, column=3)
+        self.safe_grid(self.p_button, row=0, column=3)
 
         self.pt_button = ctk.CTkButton(self.tabs_frame, text="Perm Tree", font=button_font, command=lambda: self.switch_tab("tree"))
-        self.grid(self.pt_button, row=0, column=4)
+        self.safe_grid(self.pt_button, row=0, column=4)
 
         self.switch_tab("about")
 

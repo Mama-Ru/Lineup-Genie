@@ -1,6 +1,7 @@
 from ppm_tables import BASIC_PPM_TABLE, PPM_SD_SIGMA, PPM_PEER_MEAN
 from typing import Any
 from datetime import datetime, timedelta, timezone
+from lg_classes import ApaPlayer, ApaTeam
 import requests
 import os
 
@@ -15,7 +16,7 @@ class APA:
             os.environ.get("APA_REFRESH_TOKEN")
         )
 
-        self.access_token: str | None = None
+        self.access_token: str = ""
 
         self.http = requests.Session()
 
@@ -429,7 +430,7 @@ class APA:
     # Search
     # ------------------------------------------------------------------
 
-    def _search(self, search_text: str) -> list[dict[str, Any]]:
+    def _search(self, search_text: str) -> list[Any]:
         """Searches using a query."""
 
         data = self.request(
@@ -442,7 +443,7 @@ class APA:
 
         return data['search']['hits']
 
-    def search_player(self, name: str) -> list[Any]:
+    def search_player(self, name: str) -> list[ApaPlayer]:
         """Searches for a player using _search()."""
 
         hits = self._search(name)
@@ -452,7 +453,7 @@ class APA:
             if hit.get("__typename") == "Member"
         ]
 
-    def search_team(self, name: str) -> list[dict[str, Any]]:
+    def search_team(self, name: str) -> list[ApaTeam]:
         """Searches for a team using _search()."""
 
         hits = self._search(name)
@@ -462,15 +463,9 @@ class APA:
             if hit.get("__typename") == "Team"
         ]
     
-    def find_team(self, name: str) -> dict[str, Any] | None:
+    def find_team(self, name: str) -> ApaTeam:
         """Searches for a team using search_team."""
-
-        teams = self.search_team(name)
-
-        if not teams:
-            return None
-
-        return teams[0]
+        return self.search_team(name)[0]
     
     def get_division_matches(self, division_id: int) -> list[dict[str, Any]]:
         """Gets all matches within a division."""
@@ -703,7 +698,7 @@ class APA:
 if __name__ == "__main__":
     apa = APA()
 
-    player_name = "justin rustad"
+    player_name = "sarah rustad"
     players = apa.search_player(player_name)
 
     if not players:
@@ -713,6 +708,7 @@ if __name__ == "__main__":
     alias_id = player['aliases'][-1]['id']
 
     team_data = apa.get_teams(alias_id)
+    print(team_data)
 
     current_teams = team_data['alias'].get("currentTeams", [])
 
@@ -728,6 +724,8 @@ if __name__ == "__main__":
         same_sl_only=True,
         target_sl=player_level
     )
+
+    print(matches)
 
     print(
         f"{player['firstName']} {player['lastName']}"

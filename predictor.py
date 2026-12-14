@@ -155,6 +155,7 @@ class Predictor:
         """Evaluates each possible put-up by determining what percentage
         of the resulting permutations fall within the upper half of the
         current lineup rankings.
+
         Use min() to choose the safest option.
 
         Args:
@@ -165,10 +166,10 @@ class Predictor:
             player to put up.
         """
 
-        pgh_options: list = []
+        pgh_options: list[tuple[float, str]] = []
 
         for player, matchup in matchups.items():
-            percentages = []
+            percentages: list[float] = []
 
             for opponent, _ in matchup:
                 reduced_lineups = Predictor.reduced_lineups(lineups, player, opponent)
@@ -183,6 +184,7 @@ class Predictor:
     @staticmethod
     def response_options(lineups: list[LineupResult], matchups: dict[Player, list[tuple[Player, float]]], opponent: Player) -> list[tuple[float, str]]:
         """Generates the optimal response to the opponent's player that they put up.
+        
         Use max() to choose the best option.
         
         Args:
