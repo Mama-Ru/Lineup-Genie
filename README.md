@@ -68,7 +68,7 @@ Innings: 30
 2026-04-09T19:00:00-07:00
 Points: 1-2
 Innings: 52
-4
+SL: 4
 ```
 
 2. **Put-Up & Response Optimization** — See [`example.py`](example.py) for a walkthrough of lineup permutation scoring.
