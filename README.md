@@ -71,7 +71,4 @@ Innings: 52
 4
 ```
 
-2. Put ups
-```
-View example.py.
-```
+2. **Put-Up & Response Optimization** — See [`example.py`](example.py) for a full walkthrough of lineup permutation scoring.
